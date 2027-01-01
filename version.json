@@ -1,0 +1,6 @@
+{
+  "version": "1.0.27",
+  "notes": "基金逻辑优化：\n· 大盘情绪行情，同板块基金联动，基金页「今日市场」，晨报点评与大盘一致\n· 基金买卖 T+1 确认，处理中订单可见，定投同样走确认期\n· 债券与高股息基金季度分红，现金到账 / 红利再投资可选\n· 基金详情新增最大回撤、波动率、近1年收益与同类排名\n全部为模拟功能，金额与行情均为虚拟数据。",
+  "bundle": "https://raw.githubusercontent.com/missyouloveyou/ssbank-updates/main/bundle.html",
+  "sha256": "9ba77d393a5c798f2e0631c473652126df0ad31eb63dd26df5a4fc9b67c45ac7"
+}
