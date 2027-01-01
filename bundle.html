@@ -1215,6 +1215,33 @@ html,body{background:#f2efe7}
 .div-opts button{flex:1;padding:11px 8px;border-radius:10px;border:1px solid var(--line);background:#fffef9;
  font-size:13.5px;font-weight:650;color:#6d6350}
 .div-opts button.on{background:linear-gradient(165deg,#2a2721,#100e0c);color:var(--gold2);border-color:transparent}
+/* fund risk guide (1.0.29) */
+.r-badge{display:inline-block;padding:2.5px 8px;border-radius:6px;font-size:10.5px;font-weight:800;
+ margin-left:8px;vertical-align:2px;letter-spacing:.04em;white-space:nowrap}
+.r1{background:#e3f2e7;color:#14663f}.r2{background:#eef3d8;color:#5c6b1c}
+.r3{background:#fbf0d2;color:#7a5f27}.r4{background:#fbe3cf;color:#9a5410}
+.r5{background:#f9dcd6;color:#a02c1d}
+.qiang{margin-top:11px;padding:10px 12px;border-radius:11px;background:#171410;color:#e9dfc9;
+ font-size:13px;line-height:1.65}
+.qiang b{color:var(--gold2)}
+.fp-riskline{margin-top:9px;font-size:12.5px;color:#6d6350;line-height:1.65}
+.fp-riskline b{color:#a02c1d}
+.cmp-btn{margin-top:11px;width:100%;padding:10px;border-radius:11px;border:1.2px dashed #cdb37c;
+ color:#6d5320;background:rgba(255,253,246,.7);font-size:13.5px;font-weight:650}
+.cmp-btn.on{border-style:solid;background:linear-gradient(165deg,#2a2721,#100e0c);color:var(--gold2)}
+.cmp-table{width:100%;border-collapse:collapse;font-size:13px;margin-top:6px}
+.cmp-table th,.cmp-table td{padding:9px 6px;border-bottom:1px solid var(--line2);text-align:right;
+ font-variant-numeric:tabular-nums;vertical-align:top}
+.cmp-table th:first-child,.cmp-table td:first-child{text-align:left;color:var(--muted);white-space:nowrap}
+.cmp-table th{font-size:14px}
+.sort-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}
+.sort-row .sl{font-size:12.5px;color:var(--muted);font-weight:650}
+.sort-row button{padding:7px 13px;border-radius:17px;border:1px solid var(--line);white-space:nowrap;
+ background:linear-gradient(180deg,#fffef9,#faf3e0);font-size:12.5px;color:#6d6350;font-weight:600}
+.sort-row button.on{background:linear-gradient(165deg,#2a2721,#100e0c);color:var(--gold2)}
+.val-tag{display:inline-block;padding:2.5px 9px;border-radius:999px;font-size:12px;font-weight:750}
+.val-cheap{background:#e3f2e7;color:#14663f}.val-normal{background:#fbf0d2;color:#7a5f27}
+.val-exp{background:#f9dcd6;color:#a02c1d}
 /* monthly statement: ordinary message, no special frame/badge (1.0.23) */
 .msg-preview{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
  white-space:normal;line-height:1.65}
@@ -1283,7 +1310,7 @@ html,body{background:#f2efe7}
 <script>
 "use strict";
 /* ================= SS银行 · 模拟账户 ================= */
-const UI_VERSION="1.0.27";
+const UI_VERSION="1.0.29";
 const UPDATE_VERSION_URL="https://raw.githubusercontent.com/missyouloveyou/ssbank-updates/main/version.json";
 const $=s=>document.querySelector(s);
 const CCY={
@@ -1316,12 +1343,88 @@ const SECTOR_NAME={money:"货币",bond:"债券",mixed:"混合",hk:"港股",us:"�
  tech:"科技",health:"医疗",newenergy:"新能源"};
 /* quarterly dividend per share as fraction of NAV (bond / high-dividend / balanced) */
 const FUND_DIV={f3:0.008,f4:0.006,f5:0.009,f6:0.005,f8:0.012};
+
+/* 强经理风险说明（1.0.29）：为什么危险 / 买什么 / 何时跌 / 适合谁 */
+const FUND_INFO={
+ f1:{why:"几乎不跌，危险是收益太低，跑不赢通胀，钱放久了购买力慢慢缩水。",
+  buys:"短期存款与票据一类最稳的资产。",when:"基本不跌；利率下行时收益跟着变薄。",
+  fit:"随时要用的周转金、等机会的闲钱。",notfit:"想靠它赚钱的人，它只负责稳。"},
+ f2:{why:"几乎不跌，但多一层汇率风险：美元跌的时候，折回港币会缩水。",
+  buys:"美元短期存款与票据，以港币计价。",when:"美元走弱、港币走强时账面会小跌。",
+  fit:"手里有美元、想先稳稳放着的人。",notfit:"只认港币、不想看汇率脸色的人。"},
+ f3:{why:"债券也会跌：市场利率一涨，旧债券就不值钱了，只是跌得慢。",
+  buys:"投资级公司债与国债。",when:"加息周期、发债公司信用出问题时。",
+  fit:"想比定期多赚一点、又睡得着觉的人。",notfit:"一分钱都不想亏、随时要取的人。"},
+ f4:{why:"短债跌幅小，但收益也薄，利率一动净值就会小幅晃动。",
+  buys:"一年内到期的短期债券。",when:"短期利率快速上行时小跌。",
+  fit:"几个月后要用、想比活期多一点的人。",notfit:"追求高收益的人，它给不了。"},
+ f5:{why:"亚洲多国债券，哪个国家经济或汇率出事，都会拖累净值。",
+  buys:"亚洲各国国债与公司债。",when:"亚洲货币贬值、某国信用事件时。",
+  fit:"能接受小波动、想分散地区的人。",notfit:"只想稳稳拿息、不想操心海外的人。"},
+ f6:{why:"一半股票一半债券，股市大跌时债券只能垫一下，照样会亏。",
+  buys:"股票与债券各约一半的均衡组合。",when:"股债一起跌的年份最难受。",
+  fit:"不想自己配比例、想一键均衡的人。",notfit:"极度厌恶亏损，或只想冲高收益的人。"},
+ f7:{why:"跟着港股大盘走，大盘跌多少它跌多少，没有人帮您躲。",
+  buys:"港股最大的一批公司股票。",when:"港股熊市、外部资金撤离时大跌。",
+  fit:"看好港股、能拿三年以上的人。",notfit:"半年内要用钱、看见跌就想卖的人。"},
+ f8:{why:"分红多不等于不跌，港股整体跌时它一样躲不掉。",
+  buys:"分红大方的港股公司。",when:"港股大跌或公司削减分红时。",
+  fit:"喜欢每季度有现金进账的人。",notfit:"以为分红就是稳赚、不看净值的人。"},
+ f9:{why:"押注中国核心公司，政策与经济周期一变，波动立刻放大。",
+  buys:"中国各行业龙头公司。",when:"经济数据走弱、政策收紧时。",
+  fit:"长期看好中国资产的人。",notfit:"受不了新闻一出净值就跳的人。"},
+ f10:{why:"美股涨了多年，估值不便宜，回调起来跌幅可以很深。",
+  buys:"美股大盘指数成分股。",when:"美联储加息、科技股估值回调时。",
+  fit:"想配置全球最大市场、能长期拿的人。",notfit:"追高买入、指望只涨不跌的人。"},
+ f11:{why:"只押科技一个行业，涨得猛跌得也猛，一天能动百分之几。",
+  buys:"全球科技公司股票。",when:"科技股泡沫破裂或加息打压估值时。",
+  fit:"仓位小、能接受大起大落的人。",notfit:"把大半身家压一只主题基金的人。"},
+ f12:{why:"医疗是刚需但不便宜，药价政策或试验失败都能让它大跌。",
+  buys:"全球医药与医疗服务公司。",when:"医保控费、新药试验失败时。",
+  fit:"想找防御性行业长期配置的人。",notfit:"指望它像科技股一样爆发的人。"},
+ f13:{why:"只押新能源一个行业，政策一变就大跌，最多跌过三成多。",
+  buys:"光伏、锂电、新能源车产业链公司。",when:"补贴退坡、产能过剩、价格战时。",
+  fit:"小仓位博行业反转、亏得起的人。",notfit:"新手重仓、跌了就想立刻卖掉的人。"}};
+function fundValuation(f){
+ if(f.cat==="货币")return {tag:"平稳",cls:"val-normal",note:"货币基金净值平稳微增，不看贵贱，看的是收益够不够。"};
+ ensureFundHistory(f);
+ const navs=S.funds[f.id].history.slice(-366).map(x=>x.nav);
+ const cur=navs[navs.length-1];
+ const pct=navs.filter(v=>v<=cur).length/navs.length*100;
+ if(pct<35)return {tag:"便宜",cls:"val-cheap",note:"当前净值在近 1 年约 "+pct.toFixed(0)+"% 的位置，相对便宜，但便宜不等于马上会涨。"};
+ if(pct>70)return {tag:"偏贵",cls:"val-exp",note:"当前净值在近 1 年约 "+pct.toFixed(0)+"% 的位置，相对偏贵，追高要更谨慎。"};
+ return {tag:"正常",cls:"val-normal",note:"当前净值在近 1 年约 "+pct.toFixed(0)+"% 的位置，不算便宜也不算贵。"}}
+function toggleCompare(id){
+ const i=fundCompare.indexOf(id);
+ if(i>=0)fundCompare.splice(i,1);
+ else{fundCompare.push(id);if(fundCompare.length>2)fundCompare.shift()}
+ renderApp()}
+function compareHTML(){
+ if(fundCompare.length<2)return fundCompare.length?
+  "<div class='fp-card'><div class='fp-sub'>已勾选 1 只，再勾 1 只就能并排对比。</div></div>":"";
+ const fs=fundCompare.map(id=>FUNDS.find(f=>f.id===id)).filter(Boolean);
+ if(fs.length<2)return "";
+ const inds=fs.map(f=>fundIndicators(f)),vals=fs.map(f=>fundValuation(f));
+ const row=(k,a,b)=>"<tr><td>"+k+"</td><td>"+a+"</td><td>"+b+"</td></tr>";
+ const pct=(v,inv)=>"<span class='"+((inv?v<=0:v>=0)?"up":"down")+"'>"+(v>=0?"+":"−")+Math.abs(v).toFixed(2)+"%</span>";
+ return "<div class='fp-sec'><h3>基金对比</h3><span class='cnt'>模拟数据</span></div>"+
+  "<div class='fp-card'><table class='cmp-table'><tr><th></th>"+
+  fs.map(f=>"<th>"+f.name+"<span class='r-badge r"+riskLevel(f.risk)+"'>R"+riskLevel(f.risk)+"</span></th>").join("")+"</tr>"+
+  row("类别",fs[0].cat+"基金",fs[1].cat+"基金")+
+  row("风险",fs[0].risk,fs[1].risk)+
+  row("近1年收益",pct(inds[0].y1),pct(inds[1].y1))+
+  row("最大回撤","−"+inds[0].maxDD.toFixed(2)+"%","−"+inds[1].maxDD.toFixed(2)+"%")+
+  row("波动率",inds[0].vol.toFixed(2)+"%",inds[1].vol.toFixed(2)+"%")+
+  row("估值位置",vals[0].tag,vals[1].tag)+
+  row("强经理说",FUND_INFO[fs[0].id].why,FUND_INFO[fs[1].id].why)+
+  "</table><button class='cmp-btn' onclick='fundCompare=[];renderApp()'>清空对比</button></div>"}
 const TERM_RATES={1:1.80,3:2.20,6:2.60,12:3.10};
 const TERM_DAYS={1:30,3:90,6:180,12:365};
 const KEY="ssbank_v1";
 /* ---------- 更新公告（消息中心只留一条并置顶；以后新版只更新这一条内容与 ver） ---------- */
-const ANNOUNCEMENT={id:"announce",ver:"1.0.27",date:"2027-01-01",title:"SS银行更新公告",
+const ANNOUNCEMENT={id:"announce",ver:"1.0.29",date:"2027-01-01",title:"SS银行更新公告",
  body:"尊贵的客户，感谢您使用 SS银行。以下为各版本更新概要，全部为模拟功能，金额与卡号均为虚拟数据。\n\n"+
+ "1.0.29 · 基金风险一眼看清（热更新送达）\n每只基金标明 R1–R5 风险等级，强经理一句话说清为什么危险，卡片上直接显示最惨跌过多少、波动有多大。基金详情新增适合谁 / 不适合谁、当前估值位置（便宜 / 正常 / 偏贵），以及它买了什么、什么情况下会跌。全部基金可按风险、近 1 年收益、最大回撤排序，并可勾选两只并排对比。\n\n" +
  "1.0.27 · 基金逻辑优化（热更新送达）\n模拟基金行情加入大盘情绪：牛市、熊市与震荡氛围持续数周，同板块基金同向联动，货币基金平稳微涨，基金页顶部有「今日市场」，周经理晨报点评与大盘一致。基金买卖改为 T+1 确认：买入下单扣款、次日按净值确认份额；卖出次日确认、确认后次日到账，处理中订单在基金页可见，确认与到账均有消息通知，定投同样走确认期。债券与高股息等基金每季度分红，可在基金详情选择现金到账或红利再投资，分红进入消息、晨报与月度对账单。基金详情新增最大回撤、波动率、近 1 年收益与同类排名指标。\n\n" +
  "1.0.26 · 热更新与消息返回修复\n新增应用内热更新：打开 SS银行 后如有新界面版本，将弹窗提示更新内容，您点「立即更新」即可在软件内完成更新，无需重新下载安装；点「稍后再说」本次不再提醒，下次打开再提示。关于页可查看当前界面版本并手动检查更新。消息中心详情页返回修复：左上返回、系统返回键与左右滑动均可回到消息中心列表，不再直接退回主页。\n\n" +
  "1.0.25 · 授权签名栏留空\n银行卡背面授权签名栏内文字移除，签名条留空，磁条、客服热线与双环标志保留不变。\n\n" +
@@ -2331,7 +2434,7 @@ function afterSplash(){
  if(S.loginLock===false){enterApp()}else{renderLogin()}
 }
 /* ---------- app rendering ---------- */
-let currentTab="home",subPage=null,showAllCcy=false,fundCat="全部",trendRange="30",fundDetailId=null,fundRange=30,fundChartData=null,msgDetailId=null,msgListScroll=0;
+let currentTab="home",subPage=null,showAllCcy=false,fundCat="全部",trendRange="30",fundDetailId=null,fundRange=30,fundSort="default",fundCompare=[],fundChartData=null,msgDetailId=null,msgListScroll=0;
 const TABS=[["home","home","首页"],["funds","fund","基金"],["term","pig","定期"],["tx","tx","明细"],["me","me","我的"]];
 function renderTabbar(){const u=unread();$("#tabbar").innerHTML=TABS.map(t=>
  "<button class='"+(currentTab===t[0]&&!subPage?"on"+((t[0]==="term"||t[0]==="tx")?" gold-pill":""):"")+"' onclick=\"goTab('"+t[0]+"')\">"+icon(t[1])+t[2]+
@@ -2462,7 +2565,10 @@ function toggleHide(){S.hide=!S.hide;save();renderApp();
  toast(S.hide?"金额已为您隐藏。":"金额已为您显示。")}
 function fundsPage(){
  const cats=["全部","货币","债券","混合","股票指数","主题"];
- const list=FUNDS.filter(f=>fundCat==="全部"||f.cat===fundCat);
+ let list=FUNDS.filter(f=>fundCat==="全部"||f.cat===fundCat);
+ if(fundSort!=="default"){const ind={};list.forEach(f=>ind[f.id]=fundIndicators(f));
+  list=list.slice().sort((a,b)=>fundSort==="risk"?riskLevel(a.risk)-riskLevel(b.risk)||ind[a.id].maxDD-ind[b.id].maxDD:
+   fundSort==="y1"?ind[b.id].y1-ind[a.id].y1:ind[a.id].maxDD-ind[b.id].maxDD)}
  let totVal=pendingFundHKD(),totCost=0,realized=0;
  FUNDS.forEach(f=>{const h=S.funds[f.id];totVal+=h.shares*h.nav;totCost+=h.cost;realized+=h.realized});
  (S.fundOrders||[]).forEach(o=>{totCost+=o.kind==="buy"?o.hkd:(o.costPart||0)});
@@ -2496,12 +2602,19 @@ function fundsPage(){
   return "<div class='fp-card' onclick=\"openFund('"+f.id+"')\">"+
    "<div class='fp-card-head'><div style='min-width:0'><div class='fp-name'>"+f.name+
    (isHeld?"<span class='held-tag'>已持有</span>":"")+"</div>"+
-   "<div class='fp-sub'>"+f.cat+"基金 · "+f.risk+" <span class='stars'>"+stars(f.risk)+"</span></div></div>"+
+   "<div class='fp-sub'>"+f.cat+"基金 · "+f.risk+"<span class='r-badge r"+riskLevel(f.risk)+"'>R"+riskLevel(f.risk)+"</span> <span class='stars'>"+stars(f.risk)+"</span></div></div>"+
    "<div class='fp-nav'><div class='n'>"+h.nav.toFixed(4)+"</div>"+
    "<div class='c "+(chg>=0?"up":"down")+"'>今日 "+(chg>=0?"+":"")+chg.toFixed(2)+"%</div></div></div>"+
    "<div class='fp-spark'>"+sparkSVG(h.history.slice(-30).map(x=>x.nav),320,46,chg>=0?"#178a57":"#bf3b2c",true)+"</div>"+
+   "<div class='qiang'><b>强经理：</b>"+FUND_INFO[f.id].why+"</div>"+
+   (function(){const ind=fundIndicators(f);
+    return "<div class='fp-riskline'>最惨时从高点跌过 <b>"+ind.maxDD.toFixed(1)+"%</b> · 一年上下晃约 "+
+    ind.vol.toFixed(1)+"% · 近 1 年 <span class='"+(ind.y1>=0?"up":"down")+"'>"+(ind.y1>=0?"+":"−")+
+    Math.abs(ind.y1).toFixed(1)+"%</span>（模拟）</div>"})()+
    "<div class='fp-min'>近 30 天净值走势 · 最低买入 HK$100.00（可等值外币，任意币种付款）</div>"+
-   "<button class='fp-btn buy fp-buy-full' onclick=\"event.stopPropagation();buyFundSheet('"+f.id+"')\">买入</button></div>"}).join("");
+   "<button class='fp-btn buy fp-buy-full' onclick=\"event.stopPropagation();buyFundSheet('"+f.id+"')\">买入</button>"+
+   "<button class='cmp-btn"+(fundCompare.includes(f.id)?" on":"")+"' onclick=\"event.stopPropagation();toggleCompare('"+f.id+"')\">"+
+   (fundCompare.includes(f.id)?"已加入对比（点此取消）":"加入对比（勾两只并排比）")+"</button></div>"}).join("");
  return "<div class='fp page-in'>"+
   "<div class='fp-top'><span class='fp-logo'>"+icon("home")+"</span>"+
   "<div class='fp-brand'><div class='bn'>SS银行</div><div class='bs'>SUPER STRONG</div></div>"+
@@ -2523,7 +2636,10 @@ function fundsPage(){
   "<div class='fp-filters'>"+cats.map(c=>{
     const n=c==="全部"?FUNDS.length:FUNDS.filter(f=>f.cat===c).length;
     return "<button class='"+(fundCat===c?"on":"")+"' onclick=\"fundCat='"+c+"';renderApp()\">"+c+" "+n+"</button>"}).join("")+"</div>"+
-  rows+
+  "<div class='sort-row'><span class='sl'>排序</span>"+
+  [["default","默认"],["risk","风险低→高"],["y1","近1年收益"],["dd","回撤小→大"]].map(o=>
+   "<button class='"+(fundSort===o[0]?"on":"")+"' onclick=\"fundSort='"+o[0]+"';renderApp()\">"+o[1]+"</button>").join("")+"</div>"+
+  compareHTML()+rows+
   "<div class='fp-foot'>投资有风险，基金净值为程序随机生成的模拟行情，不构成任何投资建议。<br>跨币种买卖按欧洲央行每日参考汇率折算，全部为虚拟数据。</div></div>";
 }
 
@@ -2646,7 +2762,7 @@ function fundDetailPage(id){
  const costNav=h.shares>0?h.cost/h.shares:0;
  return "<div class='subhead'><button class='back-btn' onclick=\"goTab('funds')\">"+icon("chevL")+"基金</button>"+
   "<h2>"+f.name+(h.shares>0?"<span class='held-tag'>已持有</span>":"")+"</h2>"+
-  "<p>"+f.cat+" · "+f.risk+riskDots(f.risk)+" · "+f.desc+"</p>"+
+  "<p>"+f.cat+" · "+f.risk+"<span class='r-badge r"+riskLevel(f.risk)+"'>R"+riskLevel(f.risk)+"</span>"+riskDots(f.risk)+" · "+f.desc+"</p>"+
   "<div class='head-stats'><div><div class='k'>最新净值（模拟）</div><div class='v'>"+h.nav.toFixed(4)+"</div></div>"+
   "<div><div class='k'>今日涨跌</div><div class='v "+(chg>=0?"up":"down")+"'>"+(chg>=0?"+":"")+chg.toFixed(2)+"%</div></div>"+
   "<div><div class='k'>计价币种</div><div class='v'>HKD</div></div></div></div>"+
@@ -2675,6 +2791,16 @@ function fundDetailPage(id){
    "<div><div class='k'>波动率（年化 · 模拟）</div><div class='v fit'>"+ind.vol.toFixed(2)+"%</div></div>"+
    "<div><div class='k'>近1年收益（模拟）</div><div class='v fit "+(ind.y1>=0?"up":"down")+"'>"+(ind.y1>=0?"+":"−")+Math.abs(ind.y1).toFixed(2)+"%</div></div>"+
    "<div><div class='k'>同类排名（"+f.cat+" · 近1年）</div><div class='v fit'>第 "+ind.rank+" / "+ind.peerCount+" 只</div></div></div>"})()+
+  (function(){const info=FUND_INFO[f.id],ind=fundIndicators(f),val=fundValuation(f);
+   return "<div class='card'><h3>强经理说风险</h3>"+
+   "<div class='qiang' style='margin-top:0'><b>为什么危险：</b>"+info.why+"</div>"+
+   "<div class='kv'><span>它买了什么</span><b style='white-space:normal'>"+info.buys+"</b></div>"+
+   "<div class='kv'><span>什么情况下会跌</span><b style='white-space:normal'>"+info.when+"</b></div>"+
+   "<div class='kv'><span>最惨跌过多少</span><b>近 1 年最大回撤 −"+ind.maxDD.toFixed(2)+"%（模拟）</b></div>"+
+   "<div class='kv'><span>估值位置</span><b><span class='val-tag "+val.cls+"'>"+val.tag+"</span></b></div>"+
+   "<p class='card-sub' style='margin-top:8px'>"+val.note+"</p>"+
+   "<div class='kv'><span>适合谁</span><b style='white-space:normal'>"+info.fit+"</b></div>"+
+   "<div class='kv'><span>不适合谁</span><b style='white-space:normal'>"+info.notfit+"</b></div></div>"})()+
   (FUND_DIV[f.id]?"<div class='card'><h3>分红方式</h3><p class='card-sub'>尊贵的客户，本基金每季度（1 / 4 / 7 / 10 月 1 日）分红，除息日净值相应回落。请选择分红去向：</p>"+
    "<div class='div-opts'><button class='"+(h.divMode!=="reinvest"?"on":"")+"' onclick=\"setDivMode('"+f.id+"','cash')\">现金到账</button>"+
    "<button class='"+(h.divMode==="reinvest"?"on":"")+"' onclick=\"setDivMode('"+f.id+"','reinvest')\">红利再投资</button></div></div>":"")+
@@ -3671,6 +3797,9 @@ function verCmp(a,b){
  for(let i=0;i<Math.max(pa.length,pb.length);i++){
   if((pa[i]||0)!==(pb[i]||0))return (pa[i]||0)-(pb[i]||0)}
  return 0}
+function hotDownloadedVersion(){try{return window.SSAndroid&&SSAndroid.hotVersion?String(SSAndroid.hotVersion()||""):""}catch(e){return""}}
+function effectiveUiVersion(){const hv=hotDownloadedVersion();return hv&&verCmp(hv,UI_VERSION)>0?hv:UI_VERSION}
+function reloadUi(){try{if(window.SSAndroid&&SSAndroid.reloadUi){SSAndroid.reloadUi();return}}catch(e){}location.reload()}
 function closeHotModal(){const m=document.getElementById("updateModal");if(m)m.remove()}
 function dismissHotUpdate(){hotDismissedSession=true;hotPendingInfo=null;closeHotModal()}
 function showHotUpdate(info){
@@ -3695,7 +3824,7 @@ async function checkHotUpdate(manual){
   if(!r.ok)throw new Error("http "+r.status);
   const info=await r.json();
   if(!info||!info.version||!info.bundle||!info.sha256)throw new Error("bad version.json");
-  if(verCmp(info.version,UI_VERSION)<=0){
+  if(verCmp(info.version,effectiveUiVersion())<=0){
    if(manual)toast("尊贵的客户，当前已是最新版本（"+UI_VERSION+"）。");
    return}
   if(hotDismissedSession&&!manual)return;
@@ -3719,12 +3848,20 @@ async function applyHotUpdate(info){
   }
   if(!ok)throw new Error("verify failed");
   toast("更新完成，正在为您打开新版本…");
-  setTimeout(()=>location.reload(),450);
+  setTimeout(reloadUi,450);
  }catch(e){
   closeHotModal();
   toast("更新未完成，已为您保留当前版本，请您稍后再试。");
  }
 }
+/* Self-heal: a verified newer bundle is cached but this page is still the
+   old UI (e.g. reload was served from cache) — reload through the shell
+   once per session instead of prompting to update again. */
+(function(){const hv=hotDownloadedVersion();
+ if(hv&&verCmp(hv,UI_VERSION)>0){
+  try{if(sessionStorage.getItem("ssbank_hot_reload")===hv)return;
+   sessionStorage.setItem("ssbank_hot_reload",hv)}catch(e){}
+  setTimeout(reloadUi,300)}})();
 function softRefresh(){syncRealTime();if(loggedIn){ensureMonthlyStatement();ensureTermReminders();ensureMorningReport()}
  if(isTyping()||$("#overlay").classList.contains("show")){pendingRender=true;return}
  if(loggedIn)renderApp();
