@@ -1296,6 +1296,27 @@ html,body{background:#f2efe7}
  .login-foot{padding-top:9px}
  .login-foot .sim{font-size:10.5px}
 }
+
+/* ===== 1.0.30 · 组合体检/买入预览/卡面精修/生物认证 ===== */
+#fingerHint{min-height:22px;line-height:1.5}
+.health-bar{display:flex;height:10px;border-radius:6px;overflow:hidden;background:#efe7d2;margin-top:10px}
+.health-bar i{display:block;height:100%}
+.health-legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:9px;font-size:12.5px;color:#6d6350}
+.health-legend b{color:var(--ink);font-variant-numeric:tabular-nums}
+.health-legend .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}
+.health-risk{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:10px;font-size:12.5px;color:#6d6350;align-items:center}
+.health-max{margin-top:10px;font-size:13px;color:#5c5340;line-height:1.65}
+.buy-preview{margin-top:14px;border:1px solid #e7dfca;border-radius:13px;padding:12px 14px;background:#fffef9}
+.buy-preview h4{margin:0 0 6px;font-size:14px;color:#7a5f27}
+.warn-bar{margin-top:10px;border:1px solid #e3c37c;background:#fdf3d7;color:#7a5a12;border-radius:11px;padding:10px 12px;font-size:13px;line-height:1.65}
+/* card: chip smaller, number up on its own line, rings+PRIVATE BANKING bottom-right */
+.bc-chip{width:clamp(34px,10.5vw,44px);height:clamp(26px,8vw,34px)}
+.bc-chiprow{margin-top:5%}
+.bc-num{margin-top:4.5%;font-size:clamp(13px,4.4vw,19px);letter-spacing:.1em}
+.bc-corner{position:absolute;right:clamp(15px,5.2vw,24px);bottom:clamp(9px,3vw,14px);z-index:2;
+ display:flex;flex-direction:column;align-items:flex-end;gap:3px;pointer-events:none}
+.bc-corner .bc-network{position:static}
+.bc-corner .bc-priv{margin:0;font-size:clamp(8px,2.4vw,10.5px);letter-spacing:.24em;text-align:right;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -1310,7 +1331,7 @@ html,body{background:#f2efe7}
 <script>
 "use strict";
 /* ================= SS银行 · 模拟账户 ================= */
-const UI_VERSION="1.0.29";
+const UI_VERSION="1.0.30";
 const UPDATE_VERSION_URL="https://raw.githubusercontent.com/missyouloveyou/ssbank-updates/main/version.json";
 const $=s=>document.querySelector(s);
 const CCY={
@@ -1422,8 +1443,9 @@ const TERM_RATES={1:1.80,3:2.20,6:2.60,12:3.10};
 const TERM_DAYS={1:30,3:90,6:180,12:365};
 const KEY="ssbank_v1";
 /* ---------- 更新公告（消息中心只留一条并置顶；以后新版只更新这一条内容与 ver） ---------- */
-const ANNOUNCEMENT={id:"announce",ver:"1.0.29",date:"2027-01-01",title:"SS银行更新公告",
+const ANNOUNCEMENT={id:"announce",ver:"1.0.30",date:"2027-01-02",title:"SS银行更新公告",
  body:"尊贵的客户，感谢您使用 SS银行。以下为各版本更新概要，全部为模拟功能，金额与卡号均为虚拟数据。\n\n"+
+ "1.0.30 · 组合体检与买入预览（热更新送达）\n基金页新增组合体检：活期、定期与基金比例一目了然，R1–R5 风险分布与占得最多的一只基金占比清楚标明，强经理一句话点评您的配置。买入确认时新增买完之后预览：这只基金占比、现金剩余与风险分布变化提前算给您看，太集中时会黄条提醒但不拦截。银行卡正面精修：卡号上移独占一行、字号更克制，长卡号也不碰双环，PRIVATE BANKING 移到双环下方，芯片更小巧。生物认证更顺手：手指微移不再清零重来。另修复导入备份校验、金额输入上限、隐藏金额遗漏、分红再投资盈亏口径、除息日卖出分红与汇率刷新丢焦点等问题。\n\n" +
  "1.0.29 · 基金风险一眼看清（热更新送达）\n每只基金标明 R1–R5 风险等级，强经理一句话说清为什么危险，卡片上直接显示最惨跌过多少、波动有多大。基金详情新增适合谁 / 不适合谁、当前估值位置（便宜 / 正常 / 偏贵），以及它买了什么、什么情况下会跌。全部基金可按风险、近 1 年收益、最大回撤排序，并可勾选两只并排对比。\n\n" +
  "1.0.27 · 基金逻辑优化（热更新送达）\n模拟基金行情加入大盘情绪：牛市、熊市与震荡氛围持续数周，同板块基金同向联动，货币基金平稳微涨，基金页顶部有「今日市场」，周经理晨报点评与大盘一致。基金买卖改为 T+1 确认：买入下单扣款、次日按净值确认份额；卖出次日确认、确认后次日到账，处理中订单在基金页可见，确认与到账均有消息通知，定投同样走确认期。债券与高股息等基金每季度分红，可在基金详情选择现金到账或红利再投资，分红进入消息、晨报与月度对账单。基金详情新增最大回撤、波动率、近 1 年收益与同类排名指标。\n\n" +
  "1.0.26 · 热更新与消息返回修复\n新增应用内热更新：打开 SS银行 后如有新界面版本，将弹窗提示更新内容，您点「立即更新」即可在软件内完成更新，无需重新下载安装；点「稍后再说」本次不再提醒，下次打开再提示。关于页可查看当前界面版本并手动检查更新。消息中心详情页返回修复：左上返回、系统返回键与左右滑动均可回到消息中心列表，不再直接退回主页。\n\n" +
@@ -1485,19 +1507,104 @@ function defaultState(){
   market:null,fundOrders:[],divPending:[]};
 }
 let S;
-function load(){try{const raw=localStorage.getItem(KEY);if(raw){S=Object.assign(defaultState(),JSON.parse(raw));
-  CCY_LIST.forEach(c=>{if(S.balances[c]==null)S.balances[c]=0});
-  FUNDS.forEach(f=>{if(!S.funds[f.id])S.funds[f.id]=defaultState().funds[f.id]});
-  if(!Array.isArray(S.fundPlans))S.fundPlans=[];
-  if(!Array.isArray(S.dcaPending))S.dcaPending=[];
-  if(!Array.isArray(S.fundOrders))S.fundOrders=[];
-  if(!Array.isArray(S.divPending))S.divPending=[];
-  FUNDS.forEach(f=>{const h=S.funds[f.id];
-   if(h.divMode!=="reinvest")h.divMode="cash";if(!h.lastDiv)h.lastDiv=""});
-  if(!S.openDate){const tx0=(S.tx||[]).filter(x=>x.date).slice(-1)[0];
-   S.openDate=(tx0&&tx0.date)||(S.assetHistory&&S.assetHistory[0]&&S.assetHistory[0].d)||S.simDate||todayStr()}
-  if(ensureAnnouncements())save();
-  return}}catch(e){} S=defaultState();ensureAnnouncements()}
+
+/* ---------- 存档清洗（1.0.30）：导入/读取时类型校验，坏数据不落盘、不砖 ---------- */
+const AMT_MAX=1e15;
+function validAmt(v,allowZero){return typeof v==="number"&&isFinite(v)&&Math.abs(v)<=AMT_MAX&&(allowZero?v>=0:v>0)}
+function finNum(v,dflt){const n=typeof v==="number"?v:parseFloat(v);
+ return isFinite(n)&&Math.abs(n)<=AMT_MAX?n:(dflt||0)}
+function finPos(v,dflt){const n=finNum(v,NaN);return isFinite(n)&&n>0?n:dflt}
+function strOf(v,max){return typeof v==="string"?v.slice(0,max||500):""}
+function dateOf(v,dflt){return typeof v==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(v)&&!isNaN(parseD(v))?v:dflt}
+function sanitizeState(obj){
+ if(!obj||typeof obj!=="object"||Array.isArray(obj))return null;
+ if(!obj.balances||typeof obj.balances!=="object"||!obj.funds||typeof obj.funds!=="object")return null;
+ const base=defaultState(),t=todayStr(),out=base;
+ out.onboarded=obj.onboarded===true;
+ out.openDate=dateOf(obj.openDate,t);
+ out.name=strOf(obj.name,24);
+ const card=strOf(obj.card,29).replace(/[\s-]/g,"").toUpperCase();
+ out.card=/^[0-9A-Z]{4,24}$/.test(card)?card:base.card;
+ out.pin=typeof obj.pin==="string"&&/^\d{4,6}$/.test(obj.pin)?obj.pin:"";
+ out.loginLock=obj.loginLock!==false;
+ out.hide=obj.hide===true;out.showCard=obj.showCard===true;
+ out.displayCcy=["HKD","CNY","USD"].includes(obj.displayCcy)?obj.displayCcy:"HKD";
+ CCY_LIST.forEach(c=>{out.balances[c]=finNum(obj.balances[c],0)});
+ out.cash=finNum(obj.cash,0);
+ out.simDate=dateOf(obj.simDate,t);out.lastReal=dateOf(obj.lastReal,t);
+ out.autoTime=obj.autoTime!==false;
+ out.salary=Math.max(0,finNum(obj.salary,0));
+ FUNDS.forEach(f=>{const h=obj.funds[f.id],d=base.funds[f.id];
+  if(!h||typeof h!=="object")return;
+  d.nav=finPos(h.nav,d.nav);d.prevNav=finPos(h.prevNav,d.nav);
+  if(Array.isArray(h.history)){
+   const hist=h.history.filter(x=>x&&typeof x==="object"&&dateOf(x.d,"")&&finPos(x.nav,0)>0)
+    .map(x=>({d:x.d,nav:finPos(x.nav,d.nav)})).slice(-400);
+   if(hist.length)d.history=hist}
+  d.shares=Math.max(0,finNum(h.shares,0));d.cost=finNum(h.cost,0);
+  d.realized=finNum(h.realized,0);
+  d.lastBuy=dateOf(h.lastBuy,"");
+  d.divMode=h.divMode==="reinvest"?"reinvest":"cash";
+  d.lastDiv=/^\d{4}-\d{2}$/.test(strOf(h.lastDiv,7))?h.lastDiv:""});
+ out.terms=(Array.isArray(obj.terms)?obj.terms:[]).filter(x=>x&&typeof x==="object"&&CCY[x.ccy]&&finPos(x.amount,0)>0)
+  .map(x=>({id:strOf(x.id,32)||uid(),ccy:x.ccy,amount:finPos(x.amount,0),
+   rate:finPos(x.rate,1),months:[1,3,6,12].includes(+x.months)?+x.months:12,
+   start:dateOf(x.start,out.simDate),end:dateOf(x.end,addDays(out.simDate,365)),
+   remind3:x.remind3===true})).slice(0,200);
+ out.tx=(Array.isArray(obj.tx)?obj.tx:[]).filter(x=>x&&typeof x==="object")
+  .map(x=>({id:strOf(x.id,32)||uid(),date:dateOf(x.date,out.simDate),
+   type:strOf(x.type,16)||"交易",title:strOf(x.title,120),amount:finNum(x.amount,0),
+   ccy:CCY[x.ccy]?x.ccy:"HKD",note:strOf(x.note,500),bal:finNum(x.bal,0),
+   status:strOf(x.status,16)||undefined,divAmt:finNum(x.divAmt,0)||undefined})).slice(0,600);
+ out.messages=(Array.isArray(obj.messages)?obj.messages:[]).filter(x=>x&&typeof x==="object")
+  .map(x=>({id:strOf(x.id,32)||uid(),date:dateOf(x.date,out.simDate),
+   kind:strOf(x.kind,24)||"notice",ver:strOf(x.ver,16)||undefined,
+   title:strOf(x.title,160),body:strOf(x.body,20000),read:x.read===true,
+   statement:x.statement&&typeof x.statement==="object"?x.statement:undefined,
+   report:x.report&&typeof x.report==="object"&&Array.isArray(x.report.rows)?x.report:undefined})).slice(0,200);
+ out.assetHistory=(Array.isArray(obj.assetHistory)?obj.assetHistory:[])
+  .filter(x=>x&&typeof x==="object"&&dateOf(x.d,""))
+  .map(x=>({d:x.d,total:finNum(x.total,0)})).slice(-1500);
+ if(!out.assetHistory.length)out.assetHistory=[{d:out.simDate,total:0}];
+ out.totalInterest=finNum(obj.totalInterest,0);
+ out.interestAccum=finNum(obj.interestAccum,0);
+ out.termInterestPaid=finNum(obj.termInterestPaid,0);
+ if(obj.fx&&typeof obj.fx==="object"&&obj.fx.rates&&typeof obj.fx.rates==="object"){
+  CCY_LIST.forEach(c=>{const r=finPos(obj.fx.rates[c],0);if(r>0)out.fx.rates[c]=r});
+  out.fx.date=strOf(obj.fx.date,32);out.fx.updatedAt=strOf(obj.fx.updatedAt,64);
+  out.fx.source=strOf(obj.fx.source,64)||out.fx.source}
+ out.morning=obj.morning&&typeof obj.morning==="object"&&!Array.isArray(obj.morning)?obj.morning:null;
+ out.statementLastMonth=/^\d{4}-\d{2}$/.test(strOf(obj.statementLastMonth,7))?obj.statementLastMonth:"";
+ out.statementBase=obj.statementBase&&typeof obj.statementBase==="object"?obj.statementBase:null;
+ out.statementPendingNotice=/^\d{4}-\d{2}$/.test(strOf(obj.statementPendingNotice,7))?obj.statementPendingNotice:"";
+ out.fundPlans=(Array.isArray(obj.fundPlans)?obj.fundPlans:[])
+  .filter(x=>x&&typeof x==="object"&&FUNDS.some(f=>f.id===x.fundId)&&CCY[x.ccy]&&finPos(x.amount,0)>0)
+  .map(x=>({id:strOf(x.id,32)||uid(),fundId:x.fundId,ccy:x.ccy,amount:finPos(x.amount,0),
+   day:Math.min(28,Math.max(1,parseInt(x.day,10)||1)),paused:x.paused===true,
+   nextRun:dateOf(x.nextRun,""),totalInvested:finNum(x.totalInvested,0),
+   totalHKD:finNum(x.totalHKD,0),count:Math.max(0,parseInt(x.count,10)||0),
+   created:dateOf(x.created,out.simDate),lastStatus:strOf(x.lastStatus,16),
+   lastDate:dateOf(x.lastDate,"")})).slice(0,100);
+ const pend=a=>(Array.isArray(a)?a:[]).filter(x=>x&&typeof x==="object")
+  .map(x=>({date:dateOf(x.date,out.simDate),text:strOf(x.text,500)})).slice(0,50);
+ out.dcaPending=pend(obj.dcaPending);out.divPending=pend(obj.divPending);
+ out.market=obj.market&&typeof obj.market==="object"&&typeof obj.market.regime==="string"?obj.market:null;
+ out.fundOrders=(Array.isArray(obj.fundOrders)?obj.fundOrders:[])
+  .filter(x=>x&&typeof x==="object"&&(x.kind==="buy"||x.kind==="sell")&&FUNDS.some(f=>f.id===x.fundId))
+  .map(x=>({id:strOf(x.id,32)||uid(),kind:x.kind,source:strOf(x.source,16)||"manual",
+   fundId:x.fundId,status:strOf(x.status,24)||"pendingConfirm",
+   orderDate:dateOf(x.orderDate,out.simDate),confirmDate:dateOf(x.confirmDate,addDays(out.simDate,1)),
+   payoutDate:dateOf(x.payoutDate,""),amt:finNum(x.amt,0),ccy:CCY[x.ccy]?x.ccy:"HKD",
+   hkd:finNum(x.hkd,0),shares:Math.max(0,finNum(x.shares,0)),
+   feeRate:Math.min(1,Math.max(0,finNum(x.feeRate,0))),costPart:finNum(x.costPart,0),
+   netHKD:finNum(x.netHKD,0),recv:CCY[x.recv]?x.recv:"HKD",
+   txId:strOf(x.txId,32)})).slice(0,200);
+ return out}
+
+function load(){try{const raw=localStorage.getItem(KEY);if(raw){
+  const clean=sanitizeState(JSON.parse(raw));
+  if(clean){S=clean;if(ensureAnnouncements())save();return}}}catch(e){}
+ S=defaultState();ensureAnnouncements()}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 load();
 /* ---------- icons (inline SVG, stroke style) ---------- */
@@ -1608,11 +1715,15 @@ function totalHKD(){let t=S.cash+fundValueHKD()+pendingFundHKD()+termValueHKD();
 function num(n,dec){return n.toLocaleString("en-US",{minimumFractionDigits:dec,maximumFractionDigits:dec})}
 function money(amt,c){if(S.hide)return "••••••";return CCY[c].sym+num(amt,CCY[c].dec)}
 function moneySigned(amt,c){if(S.hide)return "••••••";return (amt>0?"+":amt<0?"−":"")+CCY[c].sym+num(Math.abs(amt),CCY[c].dec)}
+function maskMoneyText(t){if(!S.hide)return String(t==null?"":t);
+ return String(t==null?"":t)
+  .replace(/(HK\$|CN¥|US\$|A\$|C\$|S\$|NZ\$|CHF\s?|€|£|¥|₩|฿)\s?-?[\d,]+(\.\d+)?/g,"••••••")
+  .replace(/[\d,]+(\.\d+)?\s*份/g,"•••••• 份")}
 function displayTotal(){const c=S.displayCcy;return money(convert(totalHKD(),"HKD",c),c)}
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]))}
-function displayName(){return S.name.trim()?S.name.trim():"尊贵的客户"}
+function displayName(){const n=typeof S.name==="string"?S.name.trim():"";return n||"尊贵的客户"}
 function groupCard(c){return String(c).replace(/(.{4})/g,"$1 ").trim()}
-function maskedCard(){const c=S.card;return "•••• •••• •••• "+c.slice(-4)}
+function maskedCard(){const c=String(S.card||"");return "•••• •••• •••• "+c.slice(-4)}
 function levelInfo(){const t=totalHKD();
  if(t>=10000000)return{name:"私人银行客户",next:null,pct:100};
  if(t>=1000000)return{name:"私人银行客户",next:10000000,pct:Math.min(100,t/10000000*100)};
@@ -1707,7 +1818,7 @@ function statementSnapshot(){return {month:monthKeyOf(new Date()),total:totalHKD
 function buildStatement(key){
  const txs=S.tx.filter(t=>String(t.date||"").slice(0,7)===key);
  const interestTx=txs.filter(txIsInterest).reduce((a,t)=>a+toHKD(t.amount,t.ccy),0);
- const dividend=txs.filter(t=>/^分红/.test(t.title)).reduce((a,t)=>a+toHKD(t.amount,t.ccy),0);
+ const dividend=txs.filter(t=>/^分红/.test(t.title)).reduce((a,t)=>a+toHKD(t.divAmt!=null?t.divAmt:t.amount,t.ccy),0);
  const base=(S.statementBase&&S.statementBase.month<=key)?S.statementBase:null;
  const hist=S.assetHistory.filter(x=>String(x.d||"").slice(0,7)===key);
  const before=S.assetHistory.filter(x=>String(x.d||"")<key+"-01").slice(-1)[0];
@@ -1954,7 +2065,7 @@ function dcaSheet(fundId,planId){
   "<button class='btn btn-gold' id='dcaGo'>"+(plan?"保存计划":"确认设定")+"</button>"+
   "<button class='btn btn-ghost' onclick='closeSheet()'>取消</button>");
  const est=()=>{
-  const amt=parseFloat($("#dcaAmt").value)||0,day=+$("#dcaDay").value;
+  const amtRaw=parseFloat($("#dcaAmt").value),amt=validAmt(amtRaw,true)?amtRaw:0,day=+$("#dcaDay").value;
   const hkd=convert(amt,pay,"HKD");
   $("#dcaEst").innerHTML=
    "<div class='kv'><span>扣款账户可用</span><b class='fit'>"+money(S.balances[pay],pay)+"</b></div>"+
@@ -1969,7 +2080,7 @@ function dcaSheet(fundId,planId){
  est();
  $("#dcaGo").onclick=()=>{
   const amt=parseFloat($("#dcaAmt").value),day=+$("#dcaDay").value;
-  if(!(amt>0)){toast("请您输入有效金额。");return}
+  if(!validAmt(amt)){toast("请您输入有效金额。");return}
   if(convert(amt,pay,"HKD")<100){toast("尊贵的客户，每月定投最低为 HK$100.00 等值，请您调整金额。");return}
   if(!Array.isArray(S.fundPlans))S.fundPlans=[];
   if(plan){
@@ -2111,24 +2222,35 @@ function processDividends(){
  FUNDS.forEach(f=>{
   const y=FUND_DIV[f.id];if(!y)return;
   const h=S.funds[f.id];
-  if(!(h.shares>0)||h.lastDiv===S.simDate.slice(0,7))return;
+  /* 除息日卖出待确认份额同样享有分红（现金补付），不因 T+1 丢分红 */
+  const pendingSell=(S.fundOrders||[]).filter(o=>o.kind==="sell"&&o.status==="pendingConfirm"&&o.fundId===f.id)
+   .reduce((a,o)=>a+(o.shares||0),0);
+  const eligible=h.shares+pendingSell;
+  if(!(eligible>0)||h.lastDiv===S.simDate.slice(0,7))return;
   h.lastDiv=S.simDate.slice(0,7);
-  const dps=h.nav*y,total=h.shares*dps;
+  const dps=h.nav*y,total=eligible*dps,heldTotal=h.shares*dps,pendTotal=pendingSell*dps;
   h.nav=+(h.nav-dps).toFixed(4); /* 除息：净值相应回落，不双算 */
   if(h.history.length&&h.history[h.history.length-1].d===S.simDate)
    h.history[h.history.length-1].nav=h.nav;
   const mode=h.divMode==="reinvest"?"reinvest":"cash";
-  if(mode==="reinvest"){
-   const addShares=total/h.nav;h.shares+=addShares;h.cost+=total;
-   addTx("基金","分红再投资 "+f.name,0,"HKD",
-    "每份分红 "+dps.toFixed(4)+" · 分红 "+money(total,"HKD")+" 已再投资份额 "+num(addShares,2));
+  if(pendTotal>0){S.balances.HKD+=pendTotal;h.realized+=pendTotal}
+  if(mode==="reinvest"&&heldTotal>0){
+   /* 再投资不加成本：与现金分红计入已实现同一口径，浮盈不被低估 */
+   const addShares=heldTotal/h.nav;h.shares+=addShares;
+   const txId=addTx("基金","分红再投资 "+f.name,0,"HKD",
+    "每份分红 "+dps.toFixed(4)+" · 分红 "+money(heldTotal,"HKD")+" 已再投资份额 "+num(addShares,2)+
+    (pendTotal>0?" · 卖出待确认份额分红 "+money(pendTotal,"HKD")+" 已现金到账":""));
+   const tx=findTx(txId);if(tx)tx.divAmt=total;
    addMsg("基金分红再投资",
     "尊贵的客户，"+f.name+" 本季度分红 "+money(total,"HKD")+"（每份 "+dps.toFixed(4)+
-    "）已按您的设置再投资，新增份额 "+num(addShares,2)+" 份。\n\n—— 周经理 · 您的专属私人银行经理","dividend");
+    "）已按您的设置再投资，新增份额 "+num(addShares,2)+" 份。"+
+    (pendTotal>0?"其中卖出待确认份额分红 "+money(pendTotal,"HKD")+" 已现金存入港币账户。":"")+
+    "\n\n—— 周经理 · 您的专属私人银行经理","dividend");
    S.divPending.push({date:S.simDate,text:f.name+" 分红 "+money(total,"HKD")+" 已再投资"});
   }else{
-   S.balances.HKD+=total;h.realized+=total;
-   addTx("基金","分红到账 "+f.name,total,"HKD","每份分红 "+dps.toFixed(4)+" · 季度分红（模拟）");
+   S.balances.HKD+=heldTotal;h.realized+=heldTotal;
+   const txId=addTx("基金","分红到账 "+f.name,total,"HKD","每份分红 "+dps.toFixed(4)+" · 季度分红（模拟）");
+   const tx=findTx(txId);if(tx)tx.divAmt=total;
    addMsg("基金分红到账",
     "尊贵的客户，"+f.name+" 本季度分红 "+money(total,"HKD")+"（每份 "+dps.toFixed(4)+
     "）已存入您的港币账户。\n\n—— 周经理 · 您的专属私人银行经理","dividend");
@@ -2318,13 +2440,14 @@ function showFinger(){
    setTimeout(enterApp,420);return}
   raf=requestAnimationFrame(step)};
  const begin=e=>{e.preventDefault();if(done)return;start=Date.now();
+  try{wrap.setPointerCapture(e.pointerId)}catch(err){}
   hint.textContent="正在为您认证，请您继续按住…";cancelAnimationFrame(raf);step()};
  const end=()=>{if(done)return;cancelAnimationFrame(raf);prog.style.strokeDashoffset=CIRC;
   fic.style.transform="";fic.style.color="";
   hint.textContent="请您继续按住指纹，约 0.8 秒即可完成认证。"};
  wrap.addEventListener("pointerdown",begin);
  wrap.addEventListener("pointerup",end);
- wrap.addEventListener("pointerleave",end);
+ /* 手指微移出圈不清零（pointer capture 后只认抬起/取消），与空间版一样宽容 */
  wrap.addEventListener("pointercancel",end);
  wrap.addEventListener("contextmenu",e=>e.preventDefault());
 }
@@ -2502,7 +2625,7 @@ function homePage(){
  const allocBar=tot>0?"<div class='alloc'>"+parts.filter(p=>p[1]>0).map(p=>
    "<i style='width:"+(p[1]/tot*100).toFixed(2)+"%;background:"+p[2]+"'></i>").join("")+"</div>"+
    "<div class='alloc-legend'>"+parts.map(p=>"<span><i style='background:"+p[2]+"'></i>"+p[0]+
-   " <b>"+(tot>0?(p[1]/tot*100).toFixed(1):"0.0")+"%</b></span>").join("")+"</div>"
+   " <b>"+(S.hide?"••":(tot>0?(p[1]/tot*100).toFixed(1):"0.0")+"%")+"</b></span>").join("")+"</div>"
   :"<p class='card-sub'>尊贵的客户，您的模拟资产将按活期、基金、定期与现金在此汇总。</p>";
  const termTot=termValueHKD();
  const recent=S.tx.slice(0,3).map(t=>
@@ -2630,7 +2753,7 @@ function fundsPage(){
   "<div><div class='v fit "+(realized>=0?"up":"down")+"'>"+moneySigned(realized,"HKD")+"</div><div class='k'>已实现盈亏</div></div></div>"+
   "<div class='fp-avail-label'>您的各币种可用余额（<b>任一币种均可买入基金</b>）</div>"+
   "<div class='fp-avail'>"+availRows+"</div></div>"+
-  fundOrdersHTML()+
+  fundOrdersHTML()+portfolioHealthHTML()+
   "<div class='fp-sec'><h3>我的持仓</h3></div>"+heldRows+dcaPlansHTML()+
   "<div class='fp-sec'><h3>全部基金</h3><span class='cnt'>共 13 只</span></div>"+
   "<div class='fp-filters'>"+cats.map(c=>{
@@ -2643,6 +2766,86 @@ function fundsPage(){
   "<div class='fp-foot'>投资有风险，基金净值为程序随机生成的模拟行情，不构成任何投资建议。<br>跨币种买卖按欧洲央行每日参考汇率折算，全部为虚拟数据。</div></div>";
 }
 
+
+/* ---------- 组合体检 + 买入预览（1.0.30） ---------- */
+function portfolioSnapshot(extraFundId,extraHKD){
+ const live=CCY_LIST.reduce((a,c)=>a+toHKD(S.balances[c],c),0)+S.cash-(extraHKD||0);
+ const term=termValueHKD();
+ const perFund={};let fund=0;
+ FUNDS.forEach(f=>{let v=S.funds[f.id].shares*S.funds[f.id].nav;
+  (S.fundOrders||[]).forEach(o=>{if(o.fundId===f.id)v+=pendingOrderValue(o)});
+  if(extraFundId===f.id)v+=(extraHKD||0);
+  perFund[f.id]=v;fund+=v});
+ const total=live+term+fund;
+ const risk=[0,0,0,0,0,0];
+ FUNDS.forEach(f=>{risk[riskLevel(f.risk)]+=perFund[f.id]});
+ let maxId=null,maxVal=0;
+ FUNDS.forEach(f=>{if(perFund[f.id]>maxVal){maxVal=perFund[f.id];maxId=f.id}});
+ const pct=v=>total>0?v/total*100:0;
+ return {live:live,term:term,fund:fund,total:total,perFund:perFund,risk:risk,
+  maxId:maxId,maxVal:maxVal,maxPct:pct(maxVal),
+  livePct:pct(live),termPct:pct(term),fundPct:pct(fund),
+  riskPctOfFund:risk.map(v=>fund>0?v/fund*100:0),
+  r45Pct:pct(risk[4]+risk[5])}}
+function qiangComment(snap){
+ if(!(snap.fund>0))return "还没买基金，先看风险等级，挑一只 R1–R2 的小仓位试试手。";
+ if(snap.maxPct>30){const f=FUNDS.find(x=>x.id===snap.maxId);
+  return (f?f.name:"单只基金")+" 占了总资产 "+snap.maxPct.toFixed(1)+"% ，太集中了，它一跌全家跟着晃。"}
+ if(snap.r45Pct>40)return "R4–R5 高风险占了总资产 "+snap.r45Pct.toFixed(1)+"% ，涨的时候爽，跌的时候也要扛得住。";
+ if(snap.livePct>80)return "现金堆得有点多，活期占 "+snap.livePct.toFixed(1)+"% ，钱在睡大觉，可以分一点去定期或低风险基金。";
+ if(snap.fundPct<10)return "基金仓位还很轻（"+snap.fundPct.toFixed(1)+"%），适合慢慢练手，别一次冲太满。";
+ if(snap.riskPctOfFund[1]+snap.riskPctOfFund[2]>70)return "偏稳健的一套，R1–R2 占大头，睡得着觉，就是收益别指望太高。";
+ return "配得不错，现金、定期、基金都有，风险也没全压在一边。"}
+function portfolioHealthHTML(){
+ const snap=portfolioSnapshot();
+ const held=FUNDS.some(f=>S.funds[f.id].shares>0)||(S.fundOrders||[]).length>0;
+ if(!held)return "<div class='fp-sec'><h3>组合体检</h3></div>"+
+  "<div class='fp-card'><div class='qiang' style='margin-top:0'><b>强经理：</b>"+
+  qiangComment(snap)+"</div></div>";
+ const seg=(v,color)=>v>0?"<i style='width:"+(snap.total>0?v/snap.total*100:0).toFixed(2)+
+  "%;background:"+color+"'></i>":"";
+ const leg=(name,v,color,pct)=>"<span><span class='dot' style='background:"+color+"'></span>"+
+  name+" <b>"+pct.toFixed(1)+"%</b> · "+money(v,"HKD")+"</span>";
+ const riskRows=[1,2,3,4,5].filter(r=>snap.risk[r]>0).map(r=>
+  "<span><span class='r-badge r"+r+"' style='margin-left:0'>R"+r+"</span> <b>"+
+  snap.riskPctOfFund[r].toFixed(1)+"%</b></span>").join("");
+ const maxFund=FUNDS.find(f=>f.id===snap.maxId);
+ return "<div class='fp-sec'><h3>组合体检</h3><span class='cnt'>强经理帮您看配置</span></div>"+
+  "<div class='fp-card'>"+
+  "<div class='health-bar'>"+seg(snap.live,"#8a6d35")+seg(snap.term,"#5c5342")+seg(snap.fund,"#c9a45c")+"</div>"+
+  "<div class='health-legend'>"+
+  leg("活期（含现金）",snap.live,"#8a6d35",snap.livePct)+
+  leg("定期",snap.term,"#5c5342",snap.termPct)+
+  leg("基金",snap.fund,"#c9a45c",snap.fundPct)+"</div>"+
+  "<div class='health-risk'><span>基金风险分布</span>"+riskRows+"</div>"+
+  (maxFund?"<div class='health-max'>占得最多：<b>"+esc(maxFund.name)+"</b> · 占总资产 <b>"+
+   snap.maxPct.toFixed(1)+"%</b> · "+money(snap.maxVal,"HKD")+"</div>":"")+
+  "<div class='qiang'><b>强经理：</b>"+qiangComment(snap)+"</div></div>"}
+function buyPreviewHTML(f,amt,pay,hkd){
+ if(!(amt>0)||!(hkd>0))return "";
+ const before=portfolioSnapshot(),after=portfolioSnapshot(f.id,hkd);
+ const fp=v=>v.toFixed(1)+"%";
+ const arrow=(a,b)=>fp(a)+" → <b>"+fp(b)+"</b>";
+ const cashAfter=S.balances[pay]-amt;
+ const riskLine=snap=>[1,2,3,4,5].filter(r=>snap.risk[r]>0)
+  .map(r=>"R"+r+" "+snap.riskPctOfFund[r].toFixed(1)+"%").join(" · ")||"暂无";
+ let warn="";
+ if(after.maxId===f.id&&after.maxPct>30)
+  warn+="买完这只占总资产 "+after.maxPct.toFixed(1)+"% ，超过三成，太集中了。";
+ if(after.r45Pct>40)
+  warn+=(warn?" ":"")+"买完 R4–R5 高风险占总资产 "+after.r45Pct.toFixed(1)+"% ，波动会明显变大。";
+ return "<div class='buy-preview'><h4>买完之后</h4>"+
+  "<div class='kv'><span>"+esc(f.name)+" 占总资产</span><b>"+
+   arrow(before.total>0?before.perFund[f.id]/before.total*100:0,
+         after.total>0?after.perFund[f.id]/after.total*100:0)+"</b></div>"+
+  "<div class='kv'><span>付款后现金剩余（"+pay+" 账户）</span><b class='fit'>"+money(cashAfter,pay)+"</b></div>"+
+  "<div class='kv'><span>活期 / 定期 / 基金</span><b>"+fp(before.livePct)+" / "+fp(before.termPct)+" / "+fp(before.fundPct)+
+   " → <b>"+fp(after.livePct)+" / "+fp(after.termPct)+" / "+fp(after.fundPct)+"</b></b></div>"+
+  "<div class='kv'><span>基金风险分布</span><b style='white-space:normal;text-align:right'>"+
+   riskLine(before)+" → <b>"+riskLine(after)+"</b></b></div>"+
+  (warn?"<div class='warn-bar'><b>强经理提醒：</b>"+warn+"不拦您买，只是先说清楚。</div>":"")+
+  "</div>"}
+
 function fundOrdersHTML(){
  const orders=Array.isArray(S.fundOrders)?S.fundOrders:[];
  if(!orders.length)return "";
@@ -2651,7 +2854,7 @@ function fundOrdersHTML(){
   const status=o.status==="pendingPayout"?"待到账 · 预计 "+fmtDate(o.payoutDate)+" 存入"+CCY[o.recv].name+"账户":
    "处理中 · 预计 "+fmtDate(o.confirmDate)+" 按当日净值确认";
   const amt=o.kind==="buy"?money(o.amt,o.ccy)+"（折算 "+money(o.hkd,"HKD")+"）":
-   num(o.shares,2)+" 份 · 约 "+money(pendingOrderValue(o),"HKD");
+   (S.hide?"••••••":num(o.shares,2))+" 份 · 约 "+money(pendingOrderValue(o),"HKD");
   return "<div class='pending-row'><b>"+(o.kind==="buy"?"买入":"卖出")+" "+esc(f.name)+
    "</b><span class='pending-tag'>"+(o.status==="pendingPayout"?"待到账":"处理中")+"</span>"+
    "<div class='sub' style='white-space:normal;line-height:1.65;margin-top:4px'>"+amt+"<br>"+status+
@@ -2978,8 +3181,10 @@ function txPage(){
 let cardFlipped=false;
 function flipCard(el,e){if(e)e.stopPropagation();const f=el.closest(".bc-flip");
  if(f){f.classList.toggle("flipped");cardFlipped=f.classList.contains("flipped")}}
+let bcSeq=0;
 function bankCardHTML(mode){
  const num=S.showCard?groupCard(S.card):maskedCard();
+ const gid="ssNetG"+(++bcSeq);
  const front="<div class='bankcard bc-face bc-front'>"+
   "<div class='bc-guilloche'></div>"+
   "<div class='bc-watermark'><span class='ss-logo'><span class='s1'>S</span><span class='s2'>S</span></span></div>"+
@@ -2989,17 +3194,17 @@ function bankCardHTML(mode){
   "</div>"+
   "<div class='bc-chiprow'><div class='bc-chip'></div>"+
   "<div class='bc-right'><div class='bc-wave'>"+
-  "<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.9' stroke-linecap='round'><path d='M6 9.5a4 4 0 0 1 0 5'/><path d='M9.5 7a8 8 0 0 1 0 10'/><path d='M13 4.5a12 12 0 0 1 0 15'/></svg></div>"+
-  "<div class='bc-priv'>PRIVATE BANKING</div></div></div>"+
-  "<div class='bc-num fit' data-fit-size='23'>"+esc(num)+"</div>"+
-  "<div class='bc-network' aria-hidden='true'><svg viewBox='0 0 72 44'>"+
-  "<defs><linearGradient id='ssNetG' x1='0' y1='0' x2='1' y2='1'>"+
+  "<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.9' stroke-linecap='round'><path d='M6 9.5a4 4 0 0 1 0 5'/><path d='M9.5 7a8 8 0 0 1 0 10'/><path d='M13 4.5a12 12 0 0 1 0 15'/></svg></div></div></div>"+
+  "<div class='bc-num fit' data-fit-size='19' data-fit-min='8'>"+esc(num)+"</div>"+
+  "<div class='bc-corner'><div class='bc-network' aria-hidden='true'><svg viewBox='0 0 72 44'>"+
+  "<defs><linearGradient id='"+gid+"' x1='0' y1='0' x2='1' y2='1'>"+
   "<stop offset='0' stop-color='#f0d48a'/><stop offset='.55' stop-color='#c9a45c'/>"+
   "<stop offset='1' stop-color='#96762f'/></linearGradient></defs>"+
-  "<circle cx='27' cy='22' r='16.5' fill='rgba(201,164,92,.14)' stroke='url(#ssNetG)' stroke-width='2.2'/>"+
-  "<circle cx='45' cy='22' r='16.5' fill='rgba(232,205,143,.10)' stroke='url(#ssNetG)' stroke-width='2.2'/>"+
+  "<circle cx='27' cy='22' r='16.5' fill='rgba(201,164,92,.14)' stroke='url(#"+gid+")' stroke-width='2.2'/>"+
+  "<circle cx='45' cy='22' r='16.5' fill='rgba(232,205,143,.10)' stroke='url(#"+gid+")' stroke-width='2.2'/>"+
   "<text x='36' y='27.5' text-anchor='middle' font-family='Georgia,serif' font-style='italic' "+
   "font-weight='700' font-size='13' fill='#f4e3b8' letter-spacing='-1'>SS</text></svg></div>"+
+  "<div class='bc-priv'>PRIVATE BANKING</div></div>"+
   "<div class='bc-bottom'></div></div>";
  const back="<div class='bankcard bc-face bc-back'>"+
   "<div class='bc-magstripe'></div>"+
@@ -3184,7 +3389,7 @@ function mePage(){
   "<div class='mp-sec'><h3>账户资料</h3></div>"+
   "<div class='mp-card'>"+
    profileRow("me","户名","",esc(displayName()),"editProfileSheet()")+
-   profileRow("card","银行卡号","",esc(groupCard(S.card))+"<span class='sub'>（虚拟卡号）</span>","editProfileSheet()")+
+   profileRow("card","银行卡号","",esc(S.showCard?groupCard(S.card):maskedCard())+"<span class='sub'>（虚拟卡号）</span>","editProfileSheet()")+
    profileRow("bank","账户类型","","综合理财账户（模拟）","")+
    profileRow("calendar","开户日期","",fmtDateWeek(openDate),"")+
    profileRow("term","模拟日期","",fmtDateWeek(S.simDate)+" · 第 "+simDay+" 天","")+
@@ -3277,7 +3482,7 @@ function previewLogin(){loggedIn=false;$("#app").classList.add("hidden");
  toast("正在为您预览登录页，认证后即可返回。")}
 function msgPreview(m){
  if(m.kind==="announcement")return "点开查看各版本更新概要。";
- const first=String(m.body||"").split("\n").map(x=>x.trim()).filter(Boolean)[0]||"";
+ const first=maskMoneyText(String(m.body||"").split("\n").map(x=>x.trim()).filter(Boolean)[0]||"");
  return first.length>72?first.slice(0,72)+"…":first}
 function messagesPage(){
  const annRows=S.messages.filter(m=>m.kind==="announcement");
@@ -3331,8 +3536,8 @@ function msgBodyHTML(m){
    return "<div class='morning-rows'>"+lines.map(l=>{
     const i=l.search(/[：:]/);
     return "<div class='morning-row'><span class='k'>"+esc(l.slice(0,i))+
-     "</span><span class='v fit'>"+esc(l.slice(i+1).trim())+"</span></div>"}).join("")+"</div>"}
-  return "<p>"+lines.map(esc).join("<br>")+"</p>"}).join("");
+     "</span><span class='v fit'>"+esc(maskMoneyText(l.slice(i+1).trim()))+"</span></div>"}).join("")+"</div>"}
+  return "<p>"+lines.map(l=>esc(maskMoneyText(l))).join("<br>")+"</p>"}).join("");
 }
 function msgDetailPage(){
  const m=S.messages.find(x=>x.id===msgDetailId);
@@ -3347,7 +3552,7 @@ function openAnnouncement(id){
  const m=S.messages.find(x=>x.id===id);if(!m)return;
  openSheet("<h3>"+esc(m.title)+"<span class='ann-badge'>公告</span></h3>"+
   "<p class='desc'>"+fmtDate(m.date)+" · SS银行 "+esc(m.ver||"")+"</p>"+
-  "<div class='ann-body'>"+esc(m.body)+"</div>"+
+  "<div class='ann-body'>"+esc(maskMoneyText(m.body))+"</div>"+
   "<button class='btn btn-gold' id='annDone'>知道了</button>");
  const done=()=>{if(!m.read){m.read=true;save()}closeSheet();renderApp()};
  $("#annDone").onclick=done;
@@ -3410,11 +3615,9 @@ function exchangePage(){
 function swapFx(){const t=fxFrom;fxFrom=fxTo;fxTo=t;renderApp()}
 async function refreshFxUI(){toast("正在为您更新汇率…");await refreshFx(true);
  if(subPage==="exchange"&&!isTyping())renderApp()}
-
-async function refreshFxUI(){toast("正在为您更新汇率…");await refreshFx(true);if(subPage==="exchange")renderApp()}
 function doExchange(){
  const amt=parseFloat(($("#fxAmt")||{}).value);
- if(!(amt>0)){toast("请您输入有效的兑换金额。");return}
+ if(!validAmt(amt)){toast("请您输入有效的兑换金额。");return}
  if(fxFrom===fxTo){toast("卖出与买入币种相同，无需兑换。");return}
  if(S.balances[fxFrom]<amt){toast("尊贵的客户，您的"+CCY[fxFrom].name+"账户余额不足。");return}
  const got=convert(amt,fxFrom,fxTo)*0.997;
@@ -3450,11 +3653,13 @@ function balanceSheet(){
  document.querySelectorAll("[data-q]").forEach(b=>b.onclick=()=>{$("#balAmt").value=b.dataset.q});
  $("#balGo").onclick=()=>{
   const c=$("#balCcy").value,amt=parseFloat($("#balAmt").value);
-  if(isNaN(amt)||amt<0){toast("请您输入有效金额。");return}
+  if(!validAmt(amt,true)){toast("请您输入有效金额。");return}
   const get=()=>c==="CASH"?S.cash:S.balances[c];
   const set=v=>{if(c==="CASH")S.cash=v;else S.balances[c]=v};
   const before=get();
-  set(mode==="set"?amt:mode==="add"?before+amt:Math.max(0,before-amt));
+  const next=mode==="set"?amt:mode==="add"?before+amt:Math.max(0,before-amt);
+  if(!validAmt(next,true)){toast("金额太大了，请您调整后再试。");return}
+  set(next);
   const after=get(),ccy=c==="CASH"?"HKD":c;
   addTx("余额",c==="CASH"?"现金钱包余额调整":CCY[c].name+"账户余额调整",after-before,ccy);
   addMsg("账户余额变动","尊贵的客户，您的"+(c==="CASH"?"现金钱包":CCY[c].name+"账户")+"余额已更新为 "+money(after,ccy)+"。");
@@ -3478,7 +3683,7 @@ function cashSheet(){
   mode=b.dataset.m;$("#cashMode").querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b))});
  document.querySelectorAll("[data-q]").forEach(b=>b.onclick=()=>{$("#cashAmt").value=b.dataset.q});
  $("#cashGo").onclick=()=>{const amt=parseFloat($("#cashAmt").value);
-  if(!(amt>0)){toast("请您输入有效金额。");return}
+  if(!validAmt(amt)){toast("请您输入有效金额。");return}
   if(mode==="in"){if(S.cash<amt){toast("现金钱包余额不足，请您调整金额。");return}
    S.cash-=amt;S.balances.HKD+=amt;addTx("存款","现金存入港币账户",amt,"HKD")}
   else{if(S.balances.HKD<amt){toast("港币账户余额不足，请您调整金额。");return}
@@ -3500,7 +3705,7 @@ function timeSheet(){
  "<div class='sub' style='white-space:normal;line-height:1.55'>关闭后暂停自动推进，重新开启不追溯暂停期间</div></div></div>"+
  "<label class='switch'><input type='checkbox' id='autoSw'"+(S.autoTime?" checked":"")+"><span class='tr'></span></label></div>"+
  "<button class='btn btn-ghost' onclick='closeSheet()'>关闭</button>");
- const go=n=>{if(!(n>0)){toast("请您输入大于 0 的天数。");return}
+ const go=n=>{if(!isFinite(n)||!(n>0)){toast("请您输入大于 0 的天数。");return}
   advanceDays(n);closeSheet();renderApp();
   toast("时间已推进至 "+fmtDate(S.simDate)+"，基金净值与利息已更新。")};
  document.querySelectorAll("[data-d]").forEach(b=>b.onclick=()=>go(+b.dataset.d));
@@ -3527,7 +3732,7 @@ function buyFundSheet(id,payCcy){
  "<button class='btn btn-gold' id='buyGo'>确认下单</button>"+
  "<button class='btn btn-ghost' onclick='closeSheet()'>取消</button>");
  const est=()=>{
-  const amt=parseFloat($("#buyAmt").value)||0;
+  const amtRaw=parseFloat($("#buyAmt").value),amt=validAmt(amtRaw,true)?amtRaw:0;
   const hkd=convert(amt,pay,"HKD"),feeHKD=hkd*0.0015,shares=hkd>0?(hkd-feeHKD)/h.nav:0;
   $("#buyEst").innerHTML=
    "<div class='kv'><span>付款账户可用</span><b class='fit'>"+money(S.balances[pay],pay)+"</b></div>"+
@@ -3535,7 +3740,8 @@ function buyFundSheet(id,payCcy){
    "<div class='kv'><span>折算港币等值</span><b class='fit'>"+(amt>0?money(hkd,"HKD"):"—")+"</b></div>"+
    "<div class='kv'><span>买入费（0.15%）</span><b class='fit'>"+(amt>0?money(feeHKD,"HKD"):"—")+"</b></div>"+
    "<div class='kv'><span>预计份额（按当前净值估算）</span><b class='fit'>"+(amt>0?num(shares,2):"—")+"</b></div>"+
-   "<div class='kv'><span>预计确认日</span><b>"+fmtDate(addDays(S.simDate,1))+"（T+1）</b></div>";
+   "<div class='kv'><span>预计确认日</span><b>"+fmtDate(addDays(S.simDate,1))+"（T+1）</b></div>"+
+   buyPreviewHTML(f,amt,pay,hkd);
   fitAmounts($("#sheet"))};
  $("#buyCcy").onchange=e=>{pay=e.target.value;$("#buyAmtLab").textContent="买入金额（"+pay+"）";est()};
  $("#buyAmt").addEventListener("input",est);
@@ -3543,7 +3749,7 @@ function buyFundSheet(id,payCcy){
   $("#buyAmt").value=b.dataset.q==="all"?String(Math.floor(S.balances[pay]*100)/100):b.dataset.q;est()});
  est();
  $("#buyGo").onclick=()=>{const amt=parseFloat($("#buyAmt").value);
-  if(!(amt>0)){toast("请您输入有效金额。");return}
+  if(!validAmt(amt)){toast("请您输入有效金额。");return}
   if(S.balances[pay]<amt){toast("尊贵的客户，您的"+CCY[pay].name+"账户余额不足，请您改用其他付款账户或调整金额。");return}
   const hkd=convert(amt,pay,"HKD");
   if(hkd<100){toast("尊贵的客户，最低买入为 HK$100.00 等值，请您调整金额。");return}
@@ -3562,7 +3768,7 @@ function sellFundSheet(id,recvCcy){
  openSheet(sheetHead("卖出 "+f.name,"最新净值（模拟）"+h.nav.toFixed(4)+" HKD，卖出费 "+(feeRate*100).toFixed(1)+"%"+
   (heldDays<7&&f.cat!=="货币"?"（持有不足 7 天）":"")+"。请您输入卖出份额并选择收款账户。预计次日（"+
   fmtDate(addDays(S.simDate,1))+"）按当日净值确认，确认后次日（"+fmtDate(addDays(S.simDate,2))+"）到账（T+1 确认）。")+
- "<div class='stat-grid'><div><div class='k'>持有份额</div><div class='v fit'>"+num(h.shares,2)+"</div></div>"+
+ "<div class='stat-grid'><div><div class='k'>持有份额</div><div class='v fit'>"+(S.hide?"••••••":num(h.shares,2))+"</div></div>"+
  "<div><div class='k'>持仓市值</div><div class='v fit'>"+money(h.shares*h.nav,"HKD")+"</div></div></div>"+
  "<div class='field light'><label>卖出份额</label><input id='sellShares' inputmode='decimal' autocomplete='off' enterkeyhint='done' placeholder='0.00'></div>"+
  "<div class='quick'><button data-p='0.25'>1/4</button><button data-p='0.5'>1/2</button>"+
@@ -3572,7 +3778,7 @@ function sellFundSheet(id,recvCcy){
  "<button class='btn btn-gold' id='sellGo'>确认下单</button>"+
  "<button class='btn btn-ghost' onclick='closeSheet()'>取消</button>");
  const est=()=>{
-  let sh=parseFloat($("#sellShares").value)||0;sh=Math.min(sh,h.shares);
+  let shRaw=parseFloat($("#sellShares").value),sh=validAmt(shRaw,true)?shRaw:0;sh=Math.min(sh,h.shares);
   const gross=sh*h.nav,fee=gross*feeRate,net=gross-fee,got=convert(net,"HKD",recv);
   $("#sellEst").innerHTML=
    "<div class='kv'><span>赎回金额（港币）</span><b class='fit'>"+(sh>0?money(gross,"HKD"):"—")+"</b></div>"+
@@ -3588,7 +3794,7 @@ function sellFundSheet(id,recvCcy){
   $("#sellShares").value=(Math.floor(h.shares*parseFloat(b.dataset.p)*100)/100).toFixed(2);est()});
  est();
  $("#sellGo").onclick=()=>{let sh=parseFloat($("#sellShares").value);
-  if(!(sh>0)){toast("请您输入有效份额。");return}
+  if(!validAmt(sh)){toast("请您输入有效份额。");return}
   if(sh>h.shares+0.01){toast("卖出份额超过您的持有份额。");return}
   sh=Math.min(sh,h.shares);if(sh>=h.shares*0.999)sh=h.shares;
   const gross=sh*h.nav,fee=gross*feeRate,net=gross-fee,got=convert(net,"HKD",recv);
@@ -3628,7 +3834,7 @@ function termSheet(months){
  "<button class='btn btn-gold' id='termGo'>确认买入</button>"+
  "<button class='btn btn-ghost' onclick='closeSheet()'>取消</button>");
  const upd=()=>{ccy=$("#termCcy").value;if(!CCY[ccy])ccy=richestCcy();
-  const m=TERM_RATES[+$("#termMonths").value]?+$("#termMonths").value:m0,amt=parseFloat($("#termAmt").value)||0;
+  const m=TERM_RATES[+$("#termMonths").value]?+$("#termMonths").value:m0,amtRaw=parseFloat($("#termAmt").value),amt=validAmt(amtRaw,true)?amtRaw:0;
   $("#termAmtLabel").textContent="金额（"+ccy+"）";
   const end=addDays(S.simDate,TERM_DAYS[m]);
   const interest=amt*TERM_RATES[m]/100*TERM_DAYS[m]/365;
@@ -3646,7 +3852,7 @@ function termSheet(months){
  upd();
  $("#termGo").onclick=()=>{ccy=$("#termCcy").value;if(!CCY[ccy])ccy=richestCcy();
   const m=TERM_RATES[+$("#termMonths").value]?+$("#termMonths").value:m0,amt=parseFloat($("#termAmt").value);
-  if(!(amt>0)){toast("请您输入有效金额。");return}
+  if(!validAmt(amt)){toast("请您输入有效金额。");return}
   if(S.balances[ccy]<amt){toast("尊贵的客户，您的"+CCY[ccy].name+"活期余额不足，请您调整金额或更换币种。");return}
   S.balances[ccy]-=amt;
   const end=addDays(S.simDate,TERM_DAYS[m]);
@@ -3696,7 +3902,7 @@ function salarySheet(){
  "<button class='btn btn-ghost' onclick='closeSheet()'>取消</button>");
  document.querySelectorAll("[data-q]").forEach(b=>b.onclick=()=>{$("#salAmt").value=b.dataset.q});
  $("#salGo").onclick=()=>{const v=parseFloat($("#salAmt").value||"0");
-  if(isNaN(v)||v<0){toast("请您输入有效金额。");return}
+  if(!validAmt(v,true)){toast("请您输入有效金额。");return}
   S.salary=v;save();closeSheet();renderApp();
   toast(v>0?"模拟月薪已设定为 "+money(v,"HKD")+"。":"模拟月薪已停发。")};
 }
@@ -3729,11 +3935,10 @@ function importSheet(){
   const r=new FileReader();r.onload=()=>{$("#impText").value=r.result};r.readAsText(f)});
  $("#impGo").onclick=()=>{
   let obj;try{obj=JSON.parse($("#impText").value)}catch(e){toast("备份数据格式不正确，未影响您的现有存档。");return}
-  if(!obj||typeof obj!=="object"||!obj.balances||!obj.funds){toast("这不是有效的 SS银行备份，未影响您的现有存档。");return}
+  const clean=sanitizeState(obj);
+  if(!clean){toast("这不是有效的 SS银行备份，未影响您的现有存档。");return}
   confirmSheet("确认导入恢复？","导入后将以备份数据覆盖当前模拟账户，此操作无法撤销。","确认覆盖导入",()=>{
-   try{const base=defaultState();S=Object.assign(base,obj);
-    CCY_LIST.forEach(c=>{if(S.balances[c]==null)S.balances[c]=0});
-    FUNDS.forEach(f=>{if(!S.funds[f.id])S.funds[f.id]=base.funds[f.id]});
+   try{S=clean;
     S.onboarded=true;ensureAnnouncements();save();subPage=null;currentTab="home";renderApp("home");
     toast("恢复完成，欢迎您回来，"+esc(displayName())+"。");
    }catch(e){toast("导入失败，您的现有存档未受影响。")}},true)};
@@ -3774,7 +3979,7 @@ function bindPage(){
  }
  if(subPage==="exchange"){
   const upd=()=>{fxAmtVal=$("#fxAmt").value;const amt=parseFloat(fxAmtVal);
-   $("#fxOut").textContent=amt>0?money(convert(amt,fxFrom,fxTo)*0.997,fxTo):"—";fitAmounts($("#app"))};
+   $("#fxOut").textContent=validAmt(amt)?money(convert(amt,fxFrom,fxTo)*0.997,fxTo):"—";fitAmounts($("#app"))};
   $("#fxFrom").onchange=e=>{fxFrom=e.target.value;renderApp()};
   $("#fxTo").onchange=e=>{fxTo=e.target.value;renderApp()};
   $("#fxAmt").addEventListener("input",upd);upd();
@@ -3876,6 +4081,8 @@ setInterval(()=>{if(isTyping()||$("#overlay").classList.contains("show"))return;
  if(loggedIn&&(currentTab==="home"||currentTab==="me"))renderApp()},30000);
 syncRealTime();save();
 window.androidBack=function(){
+ if(!loggedIn&&$("#login").classList.contains("auth")&&!$("#login").classList.contains("hidden")){
+  renderLogin();return true}
  if(document.getElementById("updateModal")){dismissHotUpdate();return true}
  if(document.getElementById("morningModal")){dismissMorning();return true}
  if($("#overlay").classList.contains("show")){closeSheet();return true}
